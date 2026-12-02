@@ -27,7 +27,7 @@ export const COR = {
 };
 
 // Cores do texto (Phaser e CSS usam as mesmas)
-export const TINTA = { escura: '#3b2a2a', media: '#7a4a34', clara: '#f6ead0', ok: '#3f7356', ruim: '#9e3d3a', destaque: '#a8641e' };
+export const TINTA = { escura: '#3b2a2a', media: '#5f3a2a', clara: '#f6ead0', ok: '#3f7356', ruim: '#9e3d3a', destaque: '#a8641e' };
 
 export const hex = (cor) => parseInt(cor.slice(1), 16);
 

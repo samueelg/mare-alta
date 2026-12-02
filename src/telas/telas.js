@@ -58,6 +58,33 @@ function barraStatus(estado) {
     </div>`;
 }
 
+// Esc numa tela que tem botão de sair (o escritório) equivale a clicar nele. Devolve se fechou algo.
+export function fecharComEsc() {
+  const sair = tela.hidden ? null : tela.querySelector('[data-acao="sair"]');
+  sair?.click();
+  return Boolean(sair);
+}
+
+// Lista de controles: usada na tela inicial e no menu de pausa
+export function controles() {
+  return `
+    <div class="colunas">
+      <ul class="lista">
+        <li class="titulo">No porto</li>
+        <li><kbd>WASD</kbd>andar</li>
+        <li><kbd>E</kbd>falar / usar (segure na bomba)</li>
+        <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>escolher uma opção</li>
+      </ul>
+      <ul class="lista">
+        <li class="titulo">No mar</li>
+        <li><kbd>WASD</kbd>navegar</li>
+        <li><kbd>Espaço</kbd>pescar perto de um cardume</li>
+        <li class="sem-tecla">volte às boias para atracar</li>
+      </ul>
+    </div>
+    <p class="teclas-gerais"><span><kbd>Esc</kbd>fechar / pausar</span><span><kbd>F</kbd>tela cheia</span><span><kbd>M</kbd>som</span></p>`;
+}
+
 // ------------------------------------------------------------------ início
 
 export function inicio() {
@@ -69,22 +96,9 @@ export function inicio() {
       <p>Você comanda um barco que atende pedidos de restaurantes. São <b>${CONFIG.totalExpedicoes} expedições</b>.
       Entre uma e outra, no porto, você pode transformar boas práticas em <b>processos permanentes</b> da empresa.
       Termine com caixa positivo e reputação de pelo menos <b>${CONFIG.reputacaoVitoria}</b>.</p>
-      <div class="colunas">
-        <ul class="lista">
-          <li class="titulo">No porto</li>
-          <li><kbd>WASD</kbd>andar</li>
-          <li><kbd>E</kbd>falar / usar (segure na bomba)</li>
-          <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>escolher · <kbd>Esc</kbd>fechar</li>
-        </ul>
-        <ul class="lista">
-          <li class="titulo">No mar</li>
-          <li><kbd>WASD</kbd>navegar</li>
-          <li><kbd>Espaço</kbd>pescar perto de um cardume</li>
-          <li>volte às boias para atracar · <kbd>F</kbd>tela cheia · <kbd>M</kbd>som</li>
-        </ul>
-      </div>
+      ${controles()}
       <button class="primario" data-acao="comecar">Começar temporada</button>
-    </div>`);
+    </div>`, { largo: true });
   return aoClicar((_a, _d, resolve) => resolve());
 }
 

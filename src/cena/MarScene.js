@@ -63,7 +63,7 @@ export class MarScene extends Phaser.Scene {
     const t = this.add.text(0, 0, 'Porto', { ...FONTE.clara, fontStyle: 'bold' }).setOrigin(0.5).setDepth(6);
     caixa(this, 15, H - 102, 90, 30, 'madeira').setDepth(5);
     t.setPosition(60, H - 87);
-    this.add.text(60, H - 57, 'volte às boias\npara atracar', { ...FONTE.clara, fontSize: '12px', align: 'center' }).setOrigin(0.5, 0).setDepth(6);
+    this.add.text(60, H - 57, 'volte às boias\npara atracar', { ...FONTE.clara, fontSize: '14px', align: 'center' }).setOrigin(0.5, 0).setDepth(6);
 
     // Boias vermelhas e brancas na linha de atracação
     const g = this.add.graphics().setDepth(3);
@@ -94,6 +94,8 @@ export class MarScene extends Phaser.Scene {
     this.criarHud();
     this.criarMinijogoUi();
 
+    this.input.keyboard.enabled = true; // a partida anterior pode ter sido abandonada com o rádio aberto
+    this.input.keyboard.enableGlobalCapture();
     this.teclas = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,E');
     // Eventos 'down' em vez de JustDown: JustDown perde toques rápidos (tecla desce e sobe no mesmo quadro)
     this.acoes = new Set();
@@ -138,7 +140,7 @@ export class MarScene extends Phaser.Scene {
       this.tweens.add({ targets: aves, x: c.x + 12, duration: 900, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [4] });
     }
 
-    const rotulo = this.add.text(c.x, c.y + mancha.height / 2 + 3, '', { ...FONTE.clara, fontSize: '12px', align: 'center' }).setOrigin(0.5, 0).setDepth(3);
+    const rotulo = this.add.text(c.x, c.y + mancha.height / 2 + 3, '', { ...FONTE.clara, fontSize: '14px', align: 'center' }).setOrigin(0.5, 0).setDepth(3);
     this.sprCardumes.set(c.id, { cont, anel, rotulo, aves, mancha, tam });
     this.atualizarCardume(c);
   }
@@ -329,7 +331,7 @@ export class MarScene extends Phaser.Scene {
     this.hudEsq2.set([{ icone: this.clima.icone, texto: this.clima.nome }]);
 
     const meta = exp.especificacaoConhecida
-      ? `Meta: ${exp.meta} kg de ${ESPECIES[spec.especie].nome} (${spec.tamanhoMin} cm ou mais)`
+      ? `Meta: ${exp.meta} kg de ${ESPECIES[spec.especie].nome} (mín. ${spec.tamanhoMin} cm)`
       : `Meta: ${exp.meta} kg de "peixe bom"`;
     this.faixa.set(meta, `Expedição ${exp.numero} · ${exp.pedido.cliente}`);
 
@@ -337,7 +339,7 @@ export class MarScene extends Phaser.Scene {
     let porao = `${kg(peso)} · ${exp.porao.length} peixes`;
     if (this.estado.processos.checklistTriagem) {
       const ok = exp.porao.filter((p) => p.verificacao?.ok).length;
-      porao += ` · ok ${ok} / fora ${exp.porao.length - ok}`;
+      porao = `${kg(peso)} · ok ${ok} · fora ${exp.porao.length - ok}`;
     }
     const itens = [{ icone: 'caixote', texto: porao }];
     if (exp.trofeus.length) itens.push({ icone: 'brilho', texto: String(exp.trofeus.length), cor: COR.y2 });
@@ -352,16 +354,16 @@ export class MarScene extends Phaser.Scene {
   criarMinijogoUi() {
     const larg = 402;
     const x0 = Math.round((W - larg) / 2 / S) * S;
-    const y0 = H - 123;
+    const y0 = H - 141;
     this.mj = { x0, y0 };
     const ui = this.add.container(0, 0).setDepth(22).setVisible(false);
-    ui.add(caixa(this, x0, y0, larg, 108, 'pergaminho'));
-    ui.add(this.add.text(x0 + 27, y0 + 18, 'Tensão da linha', { ...FONTE.base, fontSize: '13px', fontStyle: 'bold' }));
-    ui.add(this.add.text(x0 + 27, y0 + 51, 'Peixe chegando', { ...FONTE.base, fontSize: '13px', fontStyle: 'bold' }));
-    ui.add(this.add.text(W / 2, y0 + 87, 'Segure ESPAÇO para puxar · solte quando a linha esticar', { ...FONTE.base, fontSize: '12px', color: TINTA.media }).setOrigin(0.5));
+    ui.add(caixa(this, x0, y0, larg, 126, 'pergaminho'));
+    ui.add(this.add.text(x0 + 27, y0 + 15, 'Tensão da linha', { ...FONTE.base, fontSize: '14px', fontStyle: 'bold' }));
+    ui.add(this.add.text(x0 + 27, y0 + 57, 'Peixe chegando', { ...FONTE.base, fontSize: '14px', fontStyle: 'bold' }));
+    ui.add(this.add.text(W / 2, y0 + 105, 'Segure ESPAÇO para puxar · solte para aliviar', { ...FONTE.base, fontSize: '14px', color: TINTA.media }).setOrigin(0.5));
     this.uiMinijogo = ui;
-    this.barraTensao = barra(this, x0 + 51, y0 + 33, 300, 18, 23);
-    this.barraProg = barra(this, x0 + 51, y0 + 66, 300, 15, 23);
+    this.barraTensao = barra(this, x0 + 51, y0 + 36, 300, 18, 23);
+    this.barraProg = barra(this, x0 + 51, y0 + 78, 300, 15, 23);
     this.barraTensao.g.setVisible(false);
     this.barraProg.g.setVisible(false);
   }

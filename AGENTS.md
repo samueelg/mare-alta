@@ -15,12 +15,13 @@ Jogo educativo web (single player, 2D visto de cima) para a disciplina **Qualida
 O jogo é HTML + JS (módulos ES) com Phaser 3.80.1 salvo em `vendor/`. **Não tem build** e funciona sem internet. Os módulos ES precisam de um servidor HTTP, então abrir o `index.html` direto pelo explorador de arquivos **não funciona**.
 
 ```bash
-npm start          # sobe em http://localhost:8080 (baixa o http-server na 1ª vez)
+npm start          # servidor.cjs: sem dependências, abre o navegador (http://localhost:8080 ou a próxima porta livre)
 # ou, sem Node:
 python -m http.server 8080
 npm test           # testes das regras (Node 18+), sem dependências
 ```
 
+- **Para quem só quer jogar:** dois cliques em `INICIAR-JOGO.bat` (Windows, só precisa do Node). As instruções para o usuário estão em `COMO-JOGAR.txt`. O `.bat` fica sem acentos de propósito (o terminal do Windows os estraga) e com fim de linha CRLF (`.gitattributes`).
 - `?semente=123` na URL repete sempre a mesma partida, **inclusive clima e eventos** (útil na apresentação).
 - `?debug` expõe `window.mareAlta.game` no console. Exemplos: `mareAlta.game.scene.getScene('Porto').exp`, `mareAlta.game.scene.getScene('Mar').exp.eventosMar`.
 
@@ -57,14 +58,16 @@ src/regras/                 REGRAS PURAS: sem Phaser e sem DOM, testáveis no No
   minijogo.js               lógica da barra de tensão (calibrada por simulação)
   relatorio.js              lições do relatório final (problema -> conceito)
   rng.js                    aleatório com semente (+ sorteio por peso)
+src/telaCheia.js            tela cheia e trava do Esc
 src/telas/telas.js          telas HTML sobre o canvas; cada uma devolve Promise com a escolha
+src/telas/pausa.js          menu de pausa (Esc)
 src/cena/pixel.js           TODA a pixel art: paleta, personagens, barco, prédios, mar, ícones, molduras
 src/cena/ui.js              componentes de interface pixel: diálogo, faixa do objetivo, aviso de tecla, barras
 src/cena/comum.js           tamanho do mundo, ZOOM, fontes, câmera, texto flutuante
 src/cena/som.js             efeitos sonoros sintetizados (Web Audio), ondas e gaivotas de fundo
 src/cena/PortoScene.js      porto jogável (lobby): só desenha, lê teclado e chama regras
 src/cena/MarScene.js        mar: só desenha, lê teclado e chama regras
-vendor/fontes/              fonte Pixelify Sans (licença OFL, ver LICENSE-pixelify-sans.txt)
+vendor/fontes/              fonte Geist Pixel Square (licença OFL, ver LICENSE-geist-pixel.txt)
 tests/regras.test.js        31 testes das regras (node:test)
 tests/e2e/jogar.mjs         robô que joga a temporada no Chrome real e tira prints
 ```
@@ -81,9 +84,12 @@ tests/e2e/jogar.mjs         robô que joga a temporada no Chrome real e tira pri
 - **Peixes pulando** (`MarScene.pularPeixe`): só enfeite, a cada 3 a 7 s. Metade das vezes o pulo acontece perto de um cardume (com a cor da espécie), o que funciona como pista. Usa `Math.random`, não o rng da partida, para `?semente=N` continuar repetindo o mesmo jogo.
 - **Interface:** `ui.js` tem a caixa de diálogo (pergaminho com aba de madeira, opções com teclas desenhadas), a **faixa amarela do objetivo** no topo, a seta que pula sobre o objetivo no mapa, o aviso "E: fazer algo" e as barras. Use esses componentes em vez de criar caixas novas.
 - **Telas HTML:** `instalarEstiloPixel()` transforma as mesmas molduras e ícones em CSS (`--moldura`, `.ico-moeda`...). A camada `#tela` é desenhada em 960×540 e escalada junto com o canvas (`--k`).
-- **Tela cheia:** o palco ocupa a janela em 16:9. Ao clicar em "Começar temporada" o jogo pede tela cheia ao navegador; **F** alterna.
+- **Tela cheia** (`src/telaCheia.js`): o palco ocupa a janela em 16:9. Ao clicar em "Começar temporada" o jogo pede tela cheia ao navegador, e só **F** (ou o botão do canto) sai dela. Em tela cheia o Esc é do navegador: a trava `navigator.keyboard.lock` o entrega ao jogo, mas só existe no **Chrome e no Edge** e só em **localhost ou https** (em `http://mare-alta.test` não funciona). Sem a trava, o Esc sai da tela cheia, o jogo pausa e o botão Continuar volta para ela. Segurar o Esc por uns 2 s sempre sai (segurança do navegador).
+- **Pausa** (`src/telas/pausa.js` + `main.js`): Esc fecha o que estiver aberto (conversa, escritório); se não houver nada aberto, pausa. As cenas do Phaser são pausadas de verdade (relógio, animações e minijogo). "Sair para o menu" pede confirmação e abandona a partida: as cenas param e o `jogar()` antigo fica esperando uma promessa que nunca resolve. A camada `#pausa` é separada de `#tela` para poder abrir por cima do rádio e do relatório.
+- **Testando o Esc:** tecla enviada pelo puppeteer não passa pela camada do navegador que sai da tela cheia, então o teste passa mesmo sem a trava. Confira com o teclado de verdade.
+- **Tela inicial:** o cartão está no limite da altura (540). Se acrescentar texto, confira se o botão "Começar" continua visível.
 - **Emojis:** não use (no canvas viram quadradinhos ou destoam do estilo). Use os ícones de `ICONES`; para um ícone novo, acrescente uma grade lá.
-- **Fonte:** negrito em texto pequeno fecha a abertura do "c" (vira "o") e deixa o "5" parecido com "S"; em placas, teclas, balões e opções use peso normal. Negrito só em títulos e na faixa do objetivo.
+- **Fonte:** Geist Pixel Square (licença OFL). Substituiu a Pixelify Sans, em que 5/S, O/a, c/o e 0/O se confundiam. Só tem um peso; o negrito é engrossado pelo navegador, então use só em títulos e botões. Tamanho mínimo: 13 px. Antes de trocar a fonte de novo, compare estes pares: 5S 0O Oa co CG 8B 2Z 1lI VU.
 
 ## Som
 
@@ -154,7 +160,7 @@ O clima aparece no porto **antes** de abastecer. Isso conta como identificação
    - A partida inteira deve caber em 6 a 8 minutos, com o porto incluso. Cronometrem.
    - A vitória deve ser possível com processos e difícil sem.
    - Confiram se o peixe especial (3%) e o cardume dourado (18%) não estão dando dinheiro demais.
-2. **Polimento:** animação de pesca (linha saindo do barco), mais variedade de enfeites no porto, talvez um som para linha arrebentada e para o rádio. Ouçam os sons em fones e em caixas de som: volumes sintetizados variam de aparelho para aparelho. A arte já está pronta em pixel art (`src/cena/pixel.js`); creditar a fonte Pixelify Sans (OFL) no relatório.
+2. **Polimento:** animação de pesca (linha saindo do barco), mais variedade de enfeites no porto, talvez um som para linha arrebentada e para o rádio. Ouçam os sons em fones e em caixas de som: volumes sintetizados variam de aparelho para aparelho. A arte já está pronta em pixel art (`src/cena/pixel.js`); creditar a fonte Geist Pixel (Vercel, OFL) no relatório.
 3. **Hospedar:** GitHub Pages ou itch.io (é só subir a pasta; não precisa de build).
 4. **Relatório de 2 páginas e roteiro da apresentação.** A tabela "Como os conceitos viram mecânica" acima é a base. Sugestão de demonstração com `?semente=123`: jogar a expedição 1 sem processos (sofre), adotar processos no escritório e mostrar a expedição seguinte mais previsível (pedido claro, faixa verde na bomba, checklist).
 
@@ -168,7 +174,7 @@ Ideias de complemento que combinam com a proposta (só se sobrar tempo):
 
 ```bash
 npm i -D puppeteer-core@23.11.1
-npm start                      # em outro terminal
+node servidor.cjs --nao-abrir  # em outro terminal
 mkdir prints
 node tests/e2e/jogar.mjs ./prints   # janela 1600×900 → ZOOM 2, prints nítidos
 # variáveis opcionais: URL_JOGO (padrão http://localhost:8080/?semente=123&debug) e CHROME (caminho do chrome.exe)

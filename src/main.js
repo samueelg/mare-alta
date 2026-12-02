@@ -17,6 +17,8 @@ import {
 } from './regras/expedicao.js';
 import { licoes } from './regras/relatorio.js';
 import * as telas from './telas/telas.js';
+import * as pausa from './telas/pausa.js';
+import * as telaCheia from './telaCheia.js';
 import { MarScene } from './cena/MarScene.js';
 import { PortoScene } from './cena/PortoScene.js';
 import { instalarEstiloPixel } from './cena/pixel.js';
@@ -58,21 +60,71 @@ function redimensionar() {
 new ResizeObserver(redimensionar).observe(palco);
 redimensionar();
 
-// ------------------------------------------------------------------ tela cheia
+// ------------------------------------------------------------------ pausa (Esc) e tela cheia (F)
 
-function alternarTelaCheia() {
-  if (document.fullscreenElement) document.exitFullscreen?.();
-  else document.documentElement.requestFullscreen?.().catch(() => {});
+let emPartida = false; // false na tela inicial e na final: ali não há o que pausar
+let cenasPausadas = [];
+
+function pausarJogo() {
+  if (!emPartida || pausa.aberta()) return;
+  // Só as cenas que estavam rodando: a que já congelou sozinha (atrás do relatório) fica como está
+  cenasPausadas = ['Porto', 'Mar'].filter((nome) => game.scene.isActive(nome));
+  cenasPausadas.forEach((nome) => game.scene.pause(nome));
+  pausa.abrir({
+    // só o botão volta à tela cheia: pedir isso com o Esc a derrubaria de novo em navegador sem trava
+    aoContinuar: () => {
+      telaCheia.restaurar();
+      continuarJogo();
+    },
+    aoSair: sairParaMenu,
+  });
 }
+
+function continuarJogo() {
+  pausa.fechar();
+  for (const nome of cenasPausadas) {
+    const cena = game.scene.getScene(nome);
+    cena.acoes.clear();
+    game.scene.resume(nome);
+    cena.input.keyboard.resetKeys(); // teclas soltas durante a pausa não chegaram à cena
+  }
+  cenasPausadas = [];
+}
+
+// Abandona a partida: as cenas param, e o jogar() antigo fica esperando para sempre algo que não vem.
+function sairParaMenu() {
+  pausa.fechar();
+  cenasPausadas = [];
+  game.scene.stop('Porto');
+  game.scene.stop('Mar');
+  ambiente('mar');
+  jogar();
+}
+
+// Esc fecha o que estiver aberto; se não houver nada aberto, pausa (ou continua).
+function apertouEsc() {
+  if (pausa.aberta()) return continuarJogo();
+  if (!emPartida) return;
+  const porto = game.scene.getScene('Porto');
+  if (game.scene.isActive('Porto') && porto.dialogo?.aberto) return; // a própria cena fecha a conversa
+  if (telas.fecharComEsc()) return;
+  pausarJogo();
+}
+
 document.addEventListener('keydown', (e) => {
   iniciarAudio(); // o navegador só libera som depois de um gesto do jogador
   if (e.repeat) return;
-  if (e.code === 'KeyF') alternarTelaCheia();
+  if (e.code === 'KeyF') telaCheia.alternar();
   if (e.code === 'KeyM') alternarMudo();
+  if (e.code === 'Escape') apertouEsc();
 });
+telaCheia.aoPerder(pausarJogo); // navegador sem trava de teclado: o Esc tirou da tela cheia, então pausa
 document.addEventListener('pointerdown', iniciarAudio);
 ambiente('mar'); // ondas e gaivotas já na tela inicial (tocam assim que o som for liberado)
-document.getElementById('telaCheia').addEventListener('click', alternarTelaCheia);
+document.getElementById('telaCheia').addEventListener('click', (e) => {
+  telaCheia.alternar();
+  e.currentTarget.blur(); // senão o ESPAÇO da pesca "clicaria" no botão
+});
 game.scene.add('Mar', MarScene, false);
 game.scene.add('Porto', PortoScene, false);
 const jogoPronto = new Promise((r) => (game.isBooted ? r() : game.events.once('ready', r)));
@@ -127,17 +179,19 @@ async function irAoMar(estado, exp) {
 
 // A fonte pixel precisa estar carregada antes do Phaser escrever qualquer texto no canvas.
 const fontesProntas = Promise.all([
-  document.fonts.load('16px "Pixelify Sans"'),
-  document.fonts.load('bold 16px "Pixelify Sans"'),
+  document.fonts.load('16px "Geist Pixel"'),
+  document.fonts.load('bold 16px "Geist Pixel"'),
 ]).catch(() => {});
 
 async function jogar() {
+  emPartida = false;
   const estado = criarEstado(sementeDaUrl());
   console.info('Semente da partida:', estado.semente);
   game.scene.stop('Porto');
   await fontesProntas;
   await telas.inicio();
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); // o clique em "Começar" permite
+  emPartida = true;
+  telaCheia.restaurar(); // o clique em "Começar" permite
 
   let fim = null;
   let descanso = null;
@@ -162,6 +216,7 @@ async function jogar() {
   }
 
   fim ??= verificarFim(estado, 'final');
+  emPartida = false;
   game.scene.stop('Porto');
   game.scene.stop('Mar');
   await telas.final(estado, fim, licoes(estado));

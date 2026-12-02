@@ -1,5 +1,5 @@
 // Componentes de interface em pixel art, usados pelas cenas Porto e Mar.
-// Molduras e ícones vêm de pixel.js; o texto usa a fonte pixel (Pixelify Sans).
+// Molduras e ícones vêm de pixel.js; o texto usa a fonte pixel (Geist Pixel).
 
 import { COR, S, TINTA, hex, texturaMoldura } from './pixel.js';
 import { FONTE, H, W, atualizarTexto } from './comum.js';
@@ -21,7 +21,7 @@ export function tecla(cena, rotulo) {
   const w = m3(Math.max(27, 15 + rotulo.length * 9));
   const c = cena.add.container(0, 0);
   c.add(cena.add.image(0, 0, texturaMoldura(cena, 'tecla', w, 30)).setOrigin(0));
-  c.add(cena.add.text(w / 2, 13, rotulo, { ...FONTE.base, fontSize: '14px' }).setOrigin(0.5));
+  c.add(cena.add.text(w / 2, 13, rotulo, { ...FONTE.base, fontSize: '15px' }).setOrigin(0.5));
   c.largura = w;
   return c;
 }
@@ -83,7 +83,7 @@ export class Faixa {
     const img = cena.add.image(0, 0, 'ico-seta').setOrigin(0, 0.5);
     this.seta.add(img);
     this.texto = cena.add.text(0, 0, '', { ...FONTE.base, fontStyle: 'bold' }).setOrigin(0, 0.5);
-    this.sub = cena.add.text(0, 0, '', { ...FONTE.base, fontSize: '12px', color: TINTA.media }).setOrigin(0, 0.5);
+    this.sub = cena.add.text(0, 0, '', { ...FONTE.base, fontSize: '14px', color: TINTA.media }).setOrigin(0, 0.5);
     this.cont.add([this.fundo, this.seta, this.texto, this.sub]);
     this.chave = '';
     cena.tweens.add({ targets: img, x: S, duration: 350, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [1] });
@@ -96,14 +96,14 @@ export class Faixa {
     this.texto.setText(texto);
     this.sub.setText(sub);
     const larg = m3(Math.max(this.texto.width, this.sub.width) + 60);
-    const alt = sub ? 45 : 33;
+    const alt = sub ? 51 : 33;
     redimensionar(this.fundo, 'fita', larg, alt);
     const x0 = -larg / 2;
     this.seta.x = x0 + 12;
     this.texto.x = x0 + 42;
     this.sub.x = x0 + 42;
-    this.texto.y = sub ? -8 : 0;
-    this.sub.y = 11;
+    this.texto.y = sub ? -10 : 0;
+    this.sub.y = 10;
     if (mudou) {
       // chama atenção quando o objetivo muda
       this.cena.tweens.add({ targets: this.cont, y: this.y + 6, duration: 120, yoyo: true, repeat: 1 });
@@ -141,7 +141,7 @@ export class Aviso {
       this.cont.removeAll(true);
       const c = this.cena;
       const t = tecla(c, teclaRotulo);
-      const txt = c.add.text(0, 0, texto, { ...FONTE.base, fontSize: '14px' }).setOrigin(0, 0.5);
+      const txt = c.add.text(0, 0, texto, { ...FONTE.base, fontSize: '15px' }).setOrigin(0, 0.5);
       const w = m3(t.largura + txt.width + 27);
       const fundo = c.add.image(0, 0, texturaMoldura(c, 'simples', w, 42)).setOrigin(0);
       t.setPosition(9, 6);
@@ -207,7 +207,7 @@ export class Dialogo {
       y += 36;
     });
     const fechar = tecla(c, opcoes.length ? 'Esc' : 'E');
-    const txtFechar = c.add.text(0, 0, 'fechar', { ...FONTE.base, fontSize: '13px', color: TINTA.media }).setOrigin(0, 0.5);
+    const txtFechar = c.add.text(0, 0, 'fechar', { ...FONTE.base, fontSize: '14px', color: TINTA.media }).setOrigin(0, 0.5);
     const altura = m3(y + 30);
     fechar.setPosition(LARG_DLG - pad - fechar.largura - txtFechar.width - 9, altura - 45);
     txtFechar.setPosition(LARG_DLG - pad - txtFechar.width, altura - 31);
@@ -255,7 +255,7 @@ export class Dialogo {
 // ------------------------------------------------------------------ dica fixa no rodapé
 
 export function dicaRodape(cena, texto) {
-  const t = cena.add.text(0, 0, texto, { ...FONTE.base, fontSize: '13px' }).setOrigin(0.5);
+  const t = cena.add.text(0, 0, texto, { ...FONTE.base, fontSize: '14px' }).setOrigin(0.5);
   const w = m3(t.width + 30);
   const img = caixa(cena, m3((W - w) / 2), H - 45, w, 36, 'simples').setDepth(21);
   t.setPosition(img.x + w / 2, img.y + 18).setDepth(22);

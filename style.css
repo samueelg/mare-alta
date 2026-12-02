@@ -1,22 +1,17 @@
 /* Visual pixel art. As molduras e ícones (--moldura, .ico-*) são gerados em src/cena/pixel.js,
    com a mesma paleta do canvas. Tudo aqui é desenhado em 960×540 e escalado junto com o jogo. */
 
+/* Só existe um peso: o negrito é engrossado pelo navegador (no CSS e no canvas) */
 @font-face {
-  font-family: 'Pixelify Sans';
-  src: url('vendor/fontes/pixelify-sans-400.woff2') format('woff2');
+  font-family: 'Geist Pixel';
+  src: url('vendor/fontes/geist-pixel-square.woff2') format('woff2');
   font-weight: 400;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Pixelify Sans';
-  src: url('vendor/fontes/pixelify-sans-700.woff2') format('woff2');
-  font-weight: 700;
   font-display: block;
 }
 
 :root {
   --tinta: #3b2a2a;
-  --tinta-media: #7a4a34;
+  --tinta-media: #5f3a2a;
   --clara: #f6ead0;
   --perg: #f6ead0;
   --perg2: #e8d3a8;
@@ -27,7 +22,7 @@
   --contorno: #2a1f2d;
   --ok: #3f7356;
   --ok-claro: #5d9a6c;
-  --alerta: #a8641e;
+  --alerta: #8a4c10;
   --amarelo: #f2c14e;
   --perigo: #9e3d3a;
   --fundo: #120d17;
@@ -43,7 +38,7 @@ html, body {
 }
 
 body {
-  font: 16px/1.35 'Pixelify Sans', monospace;
+  font: 16px/1.35 'Geist Pixel', monospace;
   color: var(--tinta);
 }
 
@@ -72,14 +67,14 @@ main {
   right: 8px;
   bottom: 8px;
   z-index: 20;
-  font-size: 13px;
+  font-size: 14px;
   opacity: 0.75;
 }
 :root:fullscreen #telaCheia { display: none; }
 
 /* ---------------- camada de telas HTML ---------------- */
 
-#tela {
+#tela, #pausa {
   position: absolute;
   left: 0;
   top: 0;
@@ -98,9 +93,24 @@ main {
 }
 
 /* Garante que `hidden` sempre vença (antes o display:flex do .modal deixava o fundo escuro na tela) */
-#tela[hidden] { display: none !important; }
+#tela[hidden], #pausa[hidden] { display: none !important; }
 
 #tela.modal { background: rgba(18, 13, 23, 0.55); }
+
+/* Menu de pausa: acima de qualquer outra tela */
+#pausa { z-index: 15; background: rgba(18, 13, 23, 0.75); }
+.botoes-pausa { display: flex; justify-content: center; gap: 12px; margin-top: 6px; }
+.dica-f {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  margin: 0;
+  padding: 0 3px;
+  font-size: 14px;
+  border: 9px solid transparent;
+  border-image: var(--moldura-simples) 9 fill stretch;
+}
+body.pausado #telaCheia { display: none; }
 
 /* slice 15 = 5 pixels de arte: contorno + madeira + filete + sombra interna ficam na borda, e o
    miolo esticado é só pergaminho liso */
@@ -123,7 +133,7 @@ main {
 h1, h2, h3 { margin: 0.25em 0 0.4em; line-height: 1.1; }
 h1 { font-size: 39px; color: var(--mad1); text-shadow: 3px 3px 0 var(--perg3); }
 h2 { font-size: 21px; color: var(--mad0); display: flex; align-items: center; gap: 9px; }
-h3 { font-size: 13px; color: var(--tinta-media); text-transform: uppercase; letter-spacing: 0.06em; }
+h3 { font-size: 14px; color: var(--tinta-media); text-transform: uppercase; letter-spacing: 0.06em; }
 h1.vitoria { color: var(--alerta); }
 h1.derrota { color: var(--perigo); }
 p { margin: 6px 0; }
@@ -146,7 +156,7 @@ button {
 button:hover:not(:disabled) { transform: translateY(-3px); }
 button:active:not(:disabled) { transform: translateY(3px); }
 button:disabled { opacity: 0.5; filter: grayscale(0.7); cursor: not-allowed; }
-button small { display: block; font-weight: 400; font-size: 13px; color: var(--tinta-media); }
+button small { display: block; font-weight: 400; font-size: 14px; color: var(--tinta-media); }
 button.primario { border-image-source: var(--moldura-fita); }
 
 .cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -156,7 +166,7 @@ kbd {
   display: inline-block;
   min-width: 27px;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   text-align: center;
   border: 6px solid transparent;
@@ -199,23 +209,29 @@ kbd {
 .maturidade.nivel-3 { background: var(--ok); }
 
 .capa { text-align: center; }
-.capa .sub { color: var(--alerta); margin-top: -6px; font-size: 18px; font-weight: 700; }
-.capa .cena-capa { display: flex; justify-content: center; align-items: flex-end; gap: 18px; margin: 6px 0; }
+.capa h1 { margin: 0 0 3px; }
+.capa .colunas { max-width: 600px; margin: 0 auto; }
+.capa .lista { margin: 0; }
+.capa p { margin: 3px 0; }
+.capa .sub { color: var(--alerta); margin: 0; font-size: 18px; font-weight: 700; }
+.capa .cena-capa { display: flex; justify-content: center; align-items: flex-end; gap: 18px; margin: 0; }
 .capa .barco { width: 156px; height: 72px; background: var(--barco) no-repeat; background-size: 100% 100%; image-rendering: pixelated; }
 .capa .boneco { width: 60px; height: 84px; background-size: 360px 84px; background-position: 0 0; image-rendering: pixelated; }
 .lista { text-align: left; list-style: none; padding: 0; margin: 6px 0; font-size: 14px; }
-.lista li { margin: 6px 0; }
+.lista li { margin: 3px 0; }
+.lista li.sem-tecla { line-height: 33px; }
+.teclas-gerais { display: flex; justify-content: center; gap: 24px; font-size: 14px; margin: 3px 0; }
 .lista li.titulo { font-weight: 700; color: var(--mad1); }
 
 blockquote { margin: 6px 0; font-size: 19px; color: var(--mad0); }
-.preco, .nota { color: var(--tinta-media); font-size: 13px; }
+.preco, .nota { color: var(--tinta-media); font-size: 14px; }
 
 .caixa { background: var(--perg2); box-shadow: inset 6px 0 0 var(--perg3); padding: 6px 12px 6px 18px; margin: 9px 0; }
 .caixa.ok { box-shadow: inset 6px 0 0 var(--ok-claro); }
 .caixa.alerta { box-shadow: inset 6px 0 0 var(--amarelo); }
 .caixa.neutro { box-shadow: inset 6px 0 0 var(--perg3); }
 
-.tag { display: inline-block; font-size: 13px; padding: 0 9px; background: var(--ok-claro); color: var(--clara); box-shadow: 0 0 0 3px var(--contorno); margin: 3px 3px 0; }
+.tag { display: inline-block; font-size: 14px; padding: 0 9px; background: var(--ok-claro); color: var(--clara); box-shadow: 0 0 0 3px var(--contorno); margin: 3px 3px 0; }
 
 .colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 
@@ -228,10 +244,10 @@ blockquote { margin: 6px 0; font-size: 19px; color: var(--mad0); }
 .processos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 9px 3px; }
 .processo { background: var(--perg2); box-shadow: 0 0 0 3px var(--mad0), inset 0 3px 0 #fff7e6; padding: 6px 12px; }
 .processo.adotado { box-shadow: 0 0 0 3px var(--ok), inset 0 3px 0 #fff7e6; }
-.processo p { font-size: 12px; line-height: 1.25; color: var(--tinta-media); margin: 3px 0; }
+.processo p { font-size: 13px; line-height: 1.25; color: var(--tinta-media); margin: 3px 0; }
 .processo button { margin: 3px 0 0; }
 .processo .nome { font-weight: 700; color: var(--mad0); }
-.area { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--alerta); }
+.area { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--alerta); }
 
 .licao { background: var(--perg2); box-shadow: inset 6px 0 0 var(--perigo); padding: 6px 12px 6px 18px; margin: 9px 0; font-size: 14px; }
 .licao.acerto { box-shadow: inset 6px 0 0 var(--ok-claro); }

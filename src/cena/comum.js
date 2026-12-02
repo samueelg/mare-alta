@@ -8,7 +8,7 @@ export const W = 960;
 export const H = 540;
 export const TOPO = 60; // altura da barra de topo
 
-const familia = '"Pixelify Sans", monospace';
+const familia = '"Geist Pixel", monospace';
 // A resolução do texto é ajustada sozinha ao zoom da câmera (ver prepararCamera)
 export const FONTE = {
   base: { fontFamily: familia, fontSize: '16px', color: TINTA.escura },
@@ -58,7 +58,7 @@ export function prepararCamera(cena) {
 // Aviso flutuante: etiqueta de pergaminho com texto escuro (legível sobre qualquer fundo).
 // Sobe um pouco em degraus, fica parada para leitura e some no fim.
 export function flutuar(cena, x, y, texto, tipo = CORES.neutro, duracao = 1800) {
-  const t = cena.add.text(0, 0, texto, { ...FONTE.base, fontSize: '15px', align: 'center', lineSpacing: 3 }).setOrigin(0, 0.5);
+  const t = cena.add.text(0, 0, texto, { ...FONTE.base, fontSize: '16px', align: 'center', lineSpacing: 3 }).setOrigin(0, 0.5);
   const w = Math.ceil((t.width + 33) / S) * S;
   const h = Math.ceil((t.height + 15) / S) * S;
   const fundo = cena.add.image(0, 0, texturaMoldura(cena, 'simples', w, h)).setOrigin(0);

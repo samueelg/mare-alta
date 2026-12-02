@@ -1,0 +1,48 @@
+﻿MARÉ ALTA - COMO JOGAR
+======================
+
+VOCÊ PRECISA DE
+  - Windows, Mac ou Linux
+  - Node.js instalado (https://nodejs.org/pt, versão LTS)
+  - Um navegador: prefira o Google Chrome ou o Microsoft Edge
+  Não precisa de internet para jogar.
+
+
+NO WINDOWS
+  1. Se você recebeu um .zip: clique nele com o botão direito e escolha "Extrair tudo".
+     Não abra o jogo por dentro do .zip.
+  2. Abra a pasta extraída e clique duas vezes em INICIAR-JOGO (INICIAR-JOGO.bat).
+  3. O navegador abre sozinho com o jogo. Clique em "Começar temporada".
+  4. Deixe a janela preta aberta enquanto joga. Para encerrar, feche-a.
+
+
+NO MAC OU NO LINUX
+  1. Extraia o .zip.
+  2. Abra o Terminal na pasta extraída e digite:   node servidor.cjs
+  3. O navegador abre sozinho com o jogo.
+
+
+SE ALGO DER ERRADO
+  "O Windows protegeu o computador"
+     Aparece em arquivos baixados da internet. Clique em "Mais informações" e depois em
+     "Executar assim mesmo".
+
+  "O Node.js não está instalado"
+     Instale pelo endereço acima e clique em INICIAR-JOGO de novo.
+
+  O navegador não abriu
+     Copie o endereço que aparece na janela preta (parecido com http://localhost:8080/) e cole
+     no Chrome ou no Edge.
+
+  Abri o index.html e a tela ficou vazia
+     O jogo não funciona abrindo o index.html direto. Use o INICIAR-JOGO.
+
+  O Esc tira o jogo da tela cheia
+     Use o Chrome ou o Edge. Em outros navegadores, o jogo pausa e o botão Continuar volta.
+
+
+TECLAS
+  WASD     andar e navegar           Esc   fechar a conversa ou pausar
+  E        falar e usar              F     tela cheia
+  Espaço   pescar                    M     som
+  1 2 3    escolher uma opção

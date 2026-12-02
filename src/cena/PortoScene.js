@@ -109,7 +109,7 @@ export class PortoScene extends Phaser.Scene {
     // Cliente: na saída ele chega andando; na chegada já está esperando a entrega
     const chegando = this.fase === 'saida';
     this.cliente = this.boneco('cliente', chegando ? -20 : LUGARES.cliente.x, LUGARES.cliente.y);
-    this.nomeCliente = this.add.text(0, 0, this.exp.pedido.cliente, { ...FONTE.clara, fontSize: '12px' }).setOrigin(0.5, 1).setDepth(18);
+    this.nomeCliente = this.add.text(0, 0, this.exp.pedido.cliente, { ...FONTE.clara, fontSize: '14px' }).setOrigin(0.5, 1).setDepth(18);
     if (chegando) {
       this.cliente.setFrame(4);
       this.tweens.add({
@@ -139,6 +139,8 @@ export class PortoScene extends Phaser.Scene {
     this.aviso = new Aviso(this);
     this.ponteiro = new Ponteiro(this);
 
+    this.input.keyboard.enabled = true; // a partida anterior pode ter sido abandonada com o teclado travado
+    this.input.keyboard.enableGlobalCapture();
     this.teclas = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E');
     this.acoes = new Set();
     const aoTeclar = (ev) => {
@@ -214,7 +216,7 @@ export class PortoScene extends Phaser.Scene {
   }
 
   rotuloLugar(x, y, texto) {
-    this.add.text(x, y, texto, { ...FONTE.clara, fontSize: '12px' }).setOrigin(0.5).setDepth(7);
+    this.add.text(x, y, texto, { ...FONTE.clara, fontSize: '14px' }).setOrigin(0.5).setDepth(7);
   }
 
   criarTripulacao() {
@@ -243,7 +245,7 @@ export class PortoScene extends Phaser.Scene {
     const x = naChegada ? 729 + i * 36 : 264 + i * 39;
     const y = naChegada ? 270 : 441;
     const b = this.boneco('tripulante', x, y);
-    const nome = this.add.text(x, y + 9, t.nome, { ...FONTE.clara, fontSize: '11px' }).setOrigin(0.5, 0).setDepth(18);
+    const nome = this.add.text(x, y + 9, t.nome, { ...FONTE.clara, fontSize: '13px' }).setOrigin(0.5, 0).setDepth(18);
     const bar = barra(this, x - 15, y - 54, 30, 9, 18);
     const item = { t, b, nome, bar };
     this.sprTripulacao.push(item);
@@ -265,7 +267,7 @@ export class PortoScene extends Phaser.Scene {
   // Balão de fala em pergaminho. tipo: 'neutro' | 'ok' | 'ruim'
   balao(x, y, texto, tipo = 'neutro') {
     const cor = { neutro: TINTA.escura, ok: TINTA.ok, ruim: TINTA.ruim }[tipo];
-    const t = this.add.text(0, 0, texto, { ...FONTE.base, fontSize: '14px', color: cor }).setOrigin(0.5);
+    const t = this.add.text(0, 0, texto, { ...FONTE.base, fontSize: '15px', color: cor }).setOrigin(0.5);
     const w = Math.ceil((t.width + 24) / S) * S;
     const c = this.add.container(x, y).setDepth(26);
     c.add([caixa(this, -Math.round(w / 2 / S) * S, -18, w, 36, 'simples'), t]);
@@ -343,13 +345,13 @@ export class PortoScene extends Phaser.Scene {
     const x = 333;
     const y = 180;
     const p = this.add.container(x, y).setDepth(24).setVisible(false);
-    const fundo = caixa(this, 0, 0, 264, 150, 'pergaminho');
+    const fundo = caixa(this, 0, 0, 264, 186, 'pergaminho');
     this.bombaTitulo = this.add.text(18, 15, 'Bomba de combustível', { ...FONTE.base, fontStyle: 'bold' });
-    this.bombaTexto = this.add.text(18, 36, '', { ...FONTE.base, fontSize: '13px' });
-    this.bombaPrev = this.add.text(18, 84, '', { ...FONTE.base, fontSize: '12px', color: TINTA.media, wordWrap: { width: 228 }, lineSpacing: 2 });
+    this.bombaTexto = this.add.text(18, 36, '', { ...FONTE.base, fontSize: '14px' });
+    this.bombaPrev = this.add.text(18, 87, '', { ...FONTE.base, fontSize: '14px', color: TINTA.media, wordWrap: { width: 228 }, lineSpacing: 2 });
     p.add([fundo, this.bombaTitulo, this.bombaTexto, this.bombaPrev]);
     this.painelBomba = p;
-    this.bombaBarra = barra(this, x + 18, y + 57, 228, 18, 25);
+    this.bombaBarra = barra(this, x + 18, y + 60, 228, 18, 25);
     this.bombaBarra.g.setVisible(false);
   }
 
@@ -368,7 +370,10 @@ export class PortoScene extends Phaser.Scene {
     this.bombaBarra.set(e.tanque / c.tanqueMax, COR.y2, (g, x0, y0, larg, alt) => {
       const esc = larg / c.tanqueMax;
       if (prevNormal) {
-        g.fillStyle(hex(COR.g3), 0.55).fillRect(x0 + Math.round((prevNormal.min * esc) / S) * S, y0, Math.max(S, Math.round(((prevNormal.max - prevNormal.min) * esc) / S) * S), alt);
+        // a previsão pode passar do que cabe no tanque: a faixa para na borda da barra
+        const px = (un) => Math.round((Math.min(un, c.tanqueMax) * esc) / S) * S;
+        const ini = Math.min(px(prevNormal.min), larg - S);
+        g.fillStyle(hex(COR.g3), 0.55).fillRect(x0 + ini, y0, Math.max(S, px(prevNormal.max) - ini), alt);
       }
       g.fillStyle(hex(COR.v1)).fillRect(x0 + Math.round((c.minimoZarpar * esc) / S) * S, y0 - S, S, alt + 2 * S);
     });
